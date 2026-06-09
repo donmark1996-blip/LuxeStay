@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuxeStay — Premium Hotel Reservations</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+--ink: #0f0f0f;
+--ivory: #f8f5f0;
+--gold: #b8976a;
+--gold-light: #d4b896;
+--muted: #6b6560;
+--border: #e2ddd8;
+--white: #ffffff;
+--danger: #c0392b;
+--success: #1a7a4a;
+--crypto-bg: #0d1117;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: var(--ivory); color: var(--ink); line-height: 1.6; }
+
+/* NAV */
+nav {
+position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+display: flex; align-items: center; justify-content: space-between;
+padding: 1rem 3rem; background: rgba(248,245,240,0.96);
+backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 600; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; }
+.nav-logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { text-decoration: none; color: var(--muted); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+.nav-links a:hover { color: var(--gold); }
+.nav-cta { background: var(--ink); color: var(--white); border: none; padding: 0.6rem 1.4rem; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+.nav-cta:hover { background: var(--gold); }
+
+/* HERO */
+.hero {
+min-height: 100vh; display: flex; align-items: center; justify-content: center;
+text-align: center; position: relative; overflow: hidden;
+background: linear-gradient(135deg, #0f0f0f 0%, #1a1510 40%, #0f0c09 100%);
+padding: 6rem 2rem 4rem;
+}
+.hero-bg {
+position: absolute; inset: 0;
+background-image: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(184,151,106,0.12) 0%, transparent 70%);
+}
+.hero-content { position: relative; z-index: 1; max-width: 800px; }
+.hero-eyebrow { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; }
+.hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 6rem); font-weight: 300; color: var(--white); line-height: 1.05; margin-bottom: 1.5rem; }
+.hero-title em { font-style: italic; color: var(--gold-light); }
+.hero-subtitle { font-size: 1rem; color: rgba(255,255,255,0.55); max-width: 480px; margin: 0 auto 2.5rem; font-weight: 300; }
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-primary { background: var(--gold); color: var(--white); border: none; padding: 0.85rem 2.2rem; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: background 0.2s; }
+.btn-primary:hover { background: var(--gold-light); }
+.btn-outline { background: transparent; color: var(--white); border: 1px solid rgba(255,255,255,0.3); padding: 0.85rem 2.2rem; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.hero-scroll { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: rgba(255,255,255,0.3); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, transparent, rgba(184,151,106,0.6)); animation: scrollPulse 2s ease-in-out infinite; }
+@keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+/* CITIES FILTER */
+.cities-section { padding: 4rem 3rem 2rem; max-width: 1400px; margin: 0 auto; }
+.section-label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 400; margin-bottom: 0.5rem; }
+.section-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+.city-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 3rem; }
+.city-btn {
+padding: 0.45rem 1rem; border: 1px solid var(--border); background: var(--white);
+font-size: 0.78rem; font-weight: 500; letter-spacing: 0.05em; cursor: pointer;
+transition: all 0.2s; color: var(--muted);
+}
+.city-btn:hover, .city-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+/* HOTEL GRID */
+.hotels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 2rem; }
+.hotel-card {
+background: var(--white); overflow: hidden; position: relative;
+transition: transform 0.3s, box-shadow 0.3s;
+cursor: pointer;
+}
+.hotel-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.12); }
+.hotel-card-img { width: 100%; height: 220px; object-fit: cover; display: block; background: #e8e3dc; }
+.hotel-img-placeholder {
+width: 100%; height: 220px; display: flex; align-items: center; justify-content: center;
+background: linear-gradient(135deg, #e8e3dc, #d4c9bb);
+font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--gold); letter-spacing: 0.08em;
+}
+.hotel-badge {
+position: absolute; top: 1rem; left: 1rem;
+background: var(--gold); color: var(--white); font-size: 0.65rem;
+font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.3rem 0.7rem;
+}
+.hotel-card-body { padding: 1.5rem; }
+.hotel-city { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+.hotel-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; margin-bottom: 0.4rem; line-height: 1.2; }
+.hotel-address { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.8rem; }
+.hotel-rating { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 1rem; }
+.stars { color: var(--gold); font-size: 0.85rem; letter-spacing: 0.05em; }
+.rating-num { font-size: 0.78rem; color: var(--muted); }
+.hotel-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 1rem; }
+.hotel-price { font-family: 'Cormorant Garamond', serif; }
+.hotel-price .from { font-size: 0.7rem; color: var(--muted); display: block; }
+.hotel-price .amount { font-size: 1.6rem; font-weight: 600; color: var(--ink); }
+.hotel-price .night { font-size: 0.7rem; color: var(--muted); }
+.book-btn {
+background: var(--ink); color: var(--white); border: none; padding: 0.65rem 1.3rem;
+font-size: 0.75rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase;
+cursor: pointer; transition: background 0.2s;
+}
+.book-btn:hover { background: var(--gold); }
+
+/* MODAL */
+.modal-overlay {
+display: none; position: fixed; inset: 0; z-index: 2000;
+background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+background: var(--white); max-width: 560px; width: 100%;
+max-height: 90vh; overflow-y: auto; position: relative;
+animation: modalIn 0.25s ease;
+}
+@keyframes modalIn { from{transform:translateY(20px);opacity:0} to{transform:none;opacity:1} }
+.modal-close {
+position: absolute; top: 1rem; right: 1rem; background: none; border: none;
+font-size: 1.4rem; cursor: pointer; color: var(--muted); line-height: 1; z-index: 1;
+}
+.modal-close:hover { color: var(--ink); }
+.modal-header { background: var(--ink); padding: 2rem; }
+.modal-header .city { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+.modal-header .name { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 400; color: var(--white); }
+.modal-header .price-line { color: var(--gold-light); font-size: 0.9rem; margin-top: 0.4rem; }
+.modal-body { padding: 2rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+.form-group input, .form-group select {
+width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--border);
+font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--ink);
+background: var(--ivory); outline: none; transition: border-color 0.2s;
+-webkit-appearance: none; appearance: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+
+/* PAYMENT TABS */
+.payment-section { margin-top: 1.5rem; }
+.payment-section h3 { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+.payment-tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border: 1px solid var(--border); }
+.pay-tab {
+flex: 1; padding: 0.75rem; border: none; background: var(--ivory);
+font-size: 0.78rem; font-weight: 500; letter-spacing: 0.06em; cursor: pointer;
+text-transform: uppercase; transition: all 0.2s; color: var(--muted); position: relative;
+}
+.pay-tab.active { background: var(--crypto-bg); color: var(--white); }
+.pay-tab.disabled-tab {
+opacity: 0.4; cursor: not-allowed; position: relative;
+}
+.pay-tab.disabled-tab::after {
+content: 'Coming Soon'; position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+background: var(--danger); color: white; font-size: 0.6rem; padding: 0.15rem 0.4rem;
+white-space: nowrap; letter-spacing: 0.05em; opacity: 0; transition: opacity 0.2s;
+pointer-events: none;
+}
+.pay-tab.disabled-tab:hover::after { opacity: 1; }
+
+/* CRYPTO PANEL */
+.crypto-panel { background: var(--crypto-bg); padding: 1.5rem; color: #e2e8f0; }
+.crypto-panel p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 1.2rem; line-height: 1.5; }
+.crypto-options { display: flex; flex-direction: column; gap: 0.7rem; }
+.crypto-option {
+display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem;
+border: 1px solid #1e293b; background: #0f172a; cursor: pointer;
+transition: border-color 0.2s; position: relative;
+}
+.crypto-option:hover, .crypto-option.selected { border-color: #f59e0b; }
+.crypto-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem; flex-shrink: 0; }
+.crypto-icon.btc { background: #f7931a; color: white; }
+.crypto-icon.eth { background: #627eea; color: white; }
+.crypto-icon.usdt { background: #26a17b; color: white; }
+.crypto-icon.bnb { background: #f3ba2f; color: black; }
+.crypto-name { font-size: 0.85rem; font-weight: 500; color: #e2e8f0; }
+.crypto-ticker { font-size: 0.7rem; color: #64748b; margin-top: 0.1rem; }
+.crypto-check { margin-left: auto; width: 18px; height: 18px; border: 1px solid #334155; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.crypto-option.selected .crypto-check { background: #f59e0b; border-color: #f59e0b; }
+.crypto-option.selected .crypto-check::after { content: '✓'; font-size: 0.65rem; color: white; }
+.crypto-note { margin-top: 1rem; font-size: 0.72rem; color: #475569; display: flex; align-items: center; gap: 0.4rem; }
+
+/* CARD PANEL */
+.card-panel { background: var(--ivory); padding: 1.5rem; border: 2px dashed var(--border); text-align: center; }
+.card-panel p { font-size: 0.85rem; color: var(--muted); }
+
+.price-summary { background: var(--ivory); padding: 1.2rem; margin: 1.5rem 0; border-left: 3px solid var(--gold); }
+.price-summary .summary-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.3rem; }
+.price-summary .summary-row.total { font-weight: 600; color: var(--ink); font-size: 0.95rem; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
+.modal-submit {
+width: 100%; background: var(--gold); color: var(--white); border: none;
+padding: 1rem; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.1em;
+text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+margin-top: 0.5rem;
+}
+.modal-submit:hover { background: #a0845a; }
+
+/* SUCCESS STATE */
+.booking-success { text-align: center; padding: 3rem 2rem; }
+.success-icon { font-size: 3rem; margin-bottom: 1rem; }
+.booking-success h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+.booking-success p { color: var(--muted); font-size: 0.88rem; }
+.booking-id { background: var(--ivory); padding: 0.5rem 1rem; display: inline-block; margin-top: 1rem; font-family: monospace; font-size: 0.85rem; letter-spacing: 0.1em; color: var(--gold); }
+
+/* ADMIN PANEL */
+.admin-toggle {
+position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+background: var(--ink); color: var(--white); border: none;
+width: 52px; height: 52px; cursor: pointer; font-size: 1.2rem;
+box-shadow: 0 4px 20px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;
+transition: background 0.2s;
+}
+.admin-toggle:hover { background: var(--gold); }
+
+/* ADMIN MODAL */
+.admin-overlay {
+display: none; position: fixed; inset: 0; z-index: 3000;
+background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 1rem;
+}
+.admin-overlay.open { display: flex; }
+.admin-panel {
+background: #0f172a; color: #e2e8f0; width: 100%; max-width: 900px;
+max-height: 90vh; overflow-y: auto;
+animation: modalIn 0.25s ease;
+}
+.admin-login { padding: 3rem; max-width: 400px; margin: 0 auto; }
+.admin-login h2 { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: #f59e0b; margin-bottom: 0.3rem; }
+.admin-login p { font-size: 0.8rem; color: #64748b; margin-bottom: 2rem; }
+.admin-input-group { margin-bottom: 1rem; }
+.admin-input-group label { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #64748b; margin-bottom: 0.4rem; }
+.admin-input-group input {
+width: 100%; padding: 0.75rem 1rem; background: #1e293b; border: 1px solid #334155;
+color: #e2e8f0; font-family: 'Inter', sans-serif; font-size: 0.88rem; outline: none;
+}
+.admin-input-group input:focus { border-color: #f59e0b; }
+.admin-btn { width: 100%; background: #f59e0b; color: #0f0f0f; border: none; padding: 0.85rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; margin-top: 0.5rem; }
+.admin-err { color: #ef4444; font-size: 0.78rem; margin-top: 0.5rem; display: none; }
+
+/* ADMIN DASHBOARD */
+.admin-dashboard { padding: 2rem; display: none; }
+.admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #1e293b; }
+.admin-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: #f59e0b; }
+.admin-logout { background: none; border: 1px solid #334155; color: #94a3b8; padding: 0.4rem 0.8rem; font-size: 0.75rem; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; }
+.admin-logout:hover { border-color: #ef4444; color: #ef4444; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { background: #1e293b; padding: 1.2rem; }
+.stat-card .stat-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: #f59e0b; font-weight: 600; }
+.stat-card .stat-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.2rem; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.admin-table th { background: #1e293b; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.7rem 0.9rem; text-align: left; font-size: 0.68rem; border-bottom: 1px solid #334155; }
+.admin-table td { padding: 0.8rem 0.9rem; border-bottom: 1px solid #0f172a; color: #cbd5e1; }
+.admin-table tr:hover td { background: #1e293b; }
+.status-badge { padding: 0.2rem 0.6rem; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.status-badge.pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.status-badge.confirmed { background: rgba(34,197,94,0.15); color: #22c55e; }
+.empty-state { text-align: center; padding: 3rem; color: #475569; font-size: 0.9rem; }
+.admin-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; z-index: 1; }
+
+/* FEATURES STRIP */
+.features { display: flex; justify-content: center; gap: 0; background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.feature-item { padding: 1.4rem 2.5rem; display: flex; align-items: center; gap: 0.7rem; border-right: 1px solid var(--border); flex: 1; min-width: 200px; justify-content: center; }
+.feature-item:last-child { border-right: none; }
+.feature-icon { font-size: 1.2rem; }
+.feature-text strong { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+.feature-text span { font-size: 0.72rem; color: var(--muted); }
+
+/* FOOTER */
+footer { background: var(--ink); color: rgba(255,255,255,0.4); text-align: center; padding: 2rem; font-size: 0.76rem; }
+footer strong { color: rgba(255,255,255,0.8); }
+footer a { color: var(--gold); text-decoration: none; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ink); color: var(--white); padding: 0.8rem 1.5rem; font-size: 0.82rem; z-index: 9999; transition: transform 0.3s ease; letter-spacing: 0.04em; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+nav { padding: 1rem 1.5rem; }
+.nav-links { display: none; }
+.cities-section { padding: 3rem 1.5rem 1.5rem; }
+.hotels-grid { grid-template-columns: 1fr; }
+.admin-stats { grid-template-columns: 1fr 1fr; }
+.form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+<a href="#" class="nav-logo">Luxe<span>Stay</span></a>
+<ul class="nav-links">
+<li><a href="#hotels">Hotels</a></li>
+<li><a href="#payment">Payment</a></li>
+<li><a href="#about">About</a></li>
+</ul>
+<a href="#hotels" class="nav-cta">Book Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+<div class="hero-bg"></div>
+<div class="hero-content">
+<p class="hero-eyebrow">Curated Luxury Across America</p>
+<h1 class="hero-title">Stay in the <em>finest</em><br>rooms, effortlessly</h1>
+<p class="hero-subtitle">Hand-selected luxury hotels across 10 major US cities. Book securely with crypto or card.</p>
+<div class="hero-actions">
+<a href="#hotels" class="btn-primary">Explore Hotels</a>
+<a href="#payment" class="btn-outline">How to Pay</a>
+</div>
+</div>
+<div class="hero-scroll">
+<div class="scroll-line"></div>
+Scroll
+</div>
+</section>
+
+<!-- FEATURES -->
+<div class="features">
+<div class="feature-item"><span class="feature-icon">🔐</span><div class="feature-text"><strong>Crypto Payments</strong><span>BTC, ETH, USDT, BNB</span></div></div>
+<div class="feature-item"><span class="feature-icon">🌟</span><div class="feature-text"><strong>Luxury Only</strong><span>5-star verified properties</span></div></div>
+<div class="feature-item"><span class="feature-icon">🏙️</span><div class="feature-text"><strong>10 Cities</strong><span>Across the United States</span></div></div>
+<div class="feature-item"><span class="feature-icon">⚡</span><div class="feature-text"><strong>Instant Confirmation</strong><span>Booking in under 3 minutes</span></div></div>
+</div>
+
+<!-- HOTELS SECTION -->
+<section id="hotels" class="cities-section">
+<p class="section-label">Available Destinations</p>
+<h2 class="section-title">Choose Your City</h2>
+<p class="section-sub">Showing luxury hotels in premium locations — nightly rates from $140 to $360.</p>
+
+<div class="city-filters">
+<button class="city-btn active" onclick="filterCity('all', this)">All Cities</button>
+<button class="city-btn" onclick="filterCity('Atlanta', this)">Atlanta</button>
+<button class="city-btn" onclick="filterCity('Boston', this)">Boston</button>
+<button class="city-btn" onclick="filterCity('Dallas', this)">Dallas</button>
+<button class="city-btn" onclick="filterCity('Houston', this)">Houston</button>
+<button class="city-btn" onclick="filterCity('Miami', this)">Miami</button>
+<button class="city-btn" onclick="filterCity('New York', this)">New York</button>
+<button class="city-btn" onclick="filterCity('New Jersey', this)">New Jersey</button>
+<button class="city-btn" onclick="filterCity('Philadelphia', this)">Philadelphia</button>
+<button class="city-btn" onclick="filterCity('San Francisco', this)">San Francisco</button>
+<button class="city-btn" onclick="filterCity('Seattle', this)">Seattle</button>
+</div>
+
+<div class="hotels-grid" id="hotelsGrid"></div>
+</section>
+
+<!-- PAYMENT INFO -->
+<section id="payment" style="background:var(--crypto-bg);padding:5rem 3rem;text-align:center;">
+<p style="font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:#f59e0b;margin-bottom:0.8rem;">Secure & Private</p>
+<h2 style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:#f1f5f9;font-weight:300;margin-bottom:1rem;">Pay with Cryptocurrency</h2>
+<p style="color:#64748b;max-width:500px;margin:0 auto 3rem;font-size:0.92rem;line-height:1.7;">We accept major cryptocurrencies for seamless, borderless, and private transactions. Your booking is confirmed the moment your transaction clears.</p>
+<div style="display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;">
+<div style="background:#1e293b;padding:1.2rem 2rem;display:flex;align-items:center;gap:0.8rem;"><span style="background:#f7931a;color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0;">₿</span><div style="text-align:left"><div style="color:#e2e8f0;font-size:0.88rem;font-weight:500;">Bitcoin</div><div style="color:#475569;font-size:0.72rem;">BTC</div></div></div>
+<div style="background:#1e293b;padding:1.2rem 2rem;display:flex;align-items:center;gap:0.8rem;"><span style="background:#627eea;color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0;">Ξ</span><div style="text-align:left"><div style="color:#e2e8f0;font-size:0.88rem;font-weight:500;">Ethereum</div><div style="color:#475569;font-size:0.72rem;">ETH</div></div></div>
+<div style="background:#1e293b;padding:1.2rem 2rem;display:flex;align-items:center;gap:0.8rem;"><span style="background:#26a17b;color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0;">₮</span><div style="text-align:left"><div style="color:#e2e8f0;font-size:0.88rem;font-weight:500;">Tether</div><div style="color:#475569;font-size:0.72rem;">USDT</div></div></div>
+<div style="background:#1e293b;padding:1.2rem 2rem;display:flex;align-items:center;gap:0.8rem;"><span style="background:#f3ba2f;color:black;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0;">B</span><div style="text-align:left"><div style="color:#e2e8f0;font-size:0.88rem;font-weight:500;">BNB</div><div style="color:#475569;font-size:0.72rem;">BNB</div></div></div>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="padding:5rem 3rem;max-width:800px;margin:0 auto;text-align:center;">
+<p class="section-label">Our Promise</p>
+<h2 class="section-title">Luxury, simplified</h2>
+<p style="color:var(--muted);font-size:0.95rem;line-height:1.8;margin-top:1rem;">LuxeStay connects discerning travelers with the world's finest hotel properties across ten major American cities. Every hotel in our collection is personally vetted for quality, service, and guest experience. We believe luxury travel should be as effortless as it is memorable.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<strong>LuxeStay</strong> — Premium Hotel Reservations &nbsp;·&nbsp; <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms</a> &nbsp;·&nbsp; © 2025 LuxeStay. All rights reserved.
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+<div class="modal" style="position:relative;">
+<button class="modal-close" onclick="closeModal()">×</button>
+<div class="modal-header">
+<p class="city" id="modalCity"></p>
+<h2 class="name" id="modalName"></h2>
+<p class="price-line" id="modalPriceLine"></p>
+</div>
+<div class="modal-body" id="modalBody">
+<div class="form-row">
+<div class="form-group">
+<label>Check-in Date</label>
+<input type="date" id="checkIn" onchange="calcTotal()">
+</div>
+<div class="form-group">
+<label>Check-out Date</label>
+<input type="date" id="checkOut" onchange="calcTotal()">
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>First Name</label>
+<input type="text" id="guestFirst" placeholder="John">
+</div>
+<div class="form-group">
+<label>Last Name</label>
+<input type="text" id="guestLast" placeholder="Smith">
+</div>
+</div>
+<div class="form-group">
+<label>Email Address</label>
+<input type="email" id="guestEmail" placeholder="john@example.com">
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>Adults</label>
+<select id="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+</div>
+<div class="form-group">
+<label>Room Type</label>
+<select id="roomType" onchange="calcTotal()">
+<option value="0">Deluxe Room</option>
+<option value="40">Junior Suite (+$40/nt)</option>
+<option value="80">Executive Suite (+$80/nt)</option>
+<option value="120">Presidential Suite (+$120/nt)</option>
+</select>
+</div>
+</div>
+
+<div class="price-summary" id="priceSummary" style="display:none;">
+<div class="summary-row"><span>Nightly rate</span><span id="sumNight">—</span></div>
+<div class="summary-row"><span>Nights</span><span id="sumNights">—</span></div>
+<div class="summary-row"><span>Taxes &amp; fees (15%)</span><span id="sumTax">—</span></div>
+<div class="summary-row total"><span>Total</span><span id="sumTotal">—</span></div>
+</div>
+
+<div class="payment-section">
+<h3>Payment Method</h3>
+<div class="payment-tabs">
+<button class="pay-tab active" id="tabCrypto" onclick="selectTab('crypto')">🔐 Crypto</button>
+<button class="pay-tab disabled-tab" id="tabCard" onclick="return false;" title="Card payments not yet available">💳 Card</button>
+</div>
+
+<div id="cryptoPanel" class="crypto-panel">
+<p>Select your preferred cryptocurrency. You will receive a wallet address to send the exact amount after clicking "Confirm Booking".</p>
+<div class="crypto-options">
+<div class="crypto-option selected" onclick="selectCrypto(this,'BTC')">
+<div class="crypto-icon btc">₿</div>
+<div><div class="crypto-name">Bitcoin</div><div class="crypto-ticker">BTC</div></div>
+<div class="crypto-check"></div>
+</div>
+<div class="crypto-option" onclick="selectCrypto(this,'ETH')">
+<div class="crypto-icon eth">Ξ</div>
+<div><div class="crypto-name">Ethereum</div><div class="crypto-ticker">ETH</div></div>
+<div class="crypto-check"></div>
+</div>
+<div class="crypto-option" onclick="selectCrypto(this,'USDT')">
+<div class="crypto-icon usdt">₮</div>
+<div><div class="crypto-name">Tether</div><div class="crypto-ticker">USDT (ERC-20)</div></div>
+<div class="crypto-check"></div>
+</div>
+<div class="crypto-option" onclick="selectCrypto(this,'BNB')">
+<div class="crypto-icon bnb">B</div>
+<div><div class="crypto-name">BNB</div><div class="crypto-ticker">BNB Smart Chain</div></div>
+<div class="crypto-check"></div>
+</div>
+</div>
+<p class="crypto-note">🔒 Your wallet address will be provided after confirmation. Booking is held for 30 minutes.</p>
+</div>
+
+<div id="cardPanel" class="card-panel" style="display:none;">
+<p style="font-size:1.5rem;margin-bottom:0.5rem;">🚧</p>
+<p><strong>Card payments are currently unavailable.</strong><br>Please select a cryptocurrency to complete your booking.</p>
+</div>
+</div>
+
+<button class="modal-submit" onclick="submitBooking()">Confirm Booking</button>
+</div>
+</div>
+</div>
+
+<!-- ADMIN TOGGLE -->
+<button class="admin-toggle" onclick="openAdmin()" title="Admin Panel">⚙</button>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="adminOverlay">
+<div class="admin-panel" style="position:relative;">
+<button class="admin-close" onclick="closeAdmin()">×</button>
+
+<!-- LOGIN SCREEN -->
+<div id="adminLogin" class="admin-login">
+<h2>Admin Access</h2>
+<p>Restricted access — LuxeStay operators only.</p>
+<div class="admin-input-group">
+<label>Username</label>
+<input type="text" id="adminUser" placeholder="admin">
+</div>
+<div class="admin-input-group">
+<label>Password</label>
+<input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+</div>
+<p class="admin-err" id="adminErr">Invalid credentials. Try again.</p>
+<button class="admin-btn" onclick="adminLogin()">Sign In</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="adminDashboard" class="admin-dashboard">
+<div class="admin-header">
+<div>
+<h2>Dashboard</h2>
+<p style="font-size:0.75rem;color:#64748b;margin-top:0.2rem;">All bookings · Real-time</p>
+</div>
+<button class="admin-logout" onclick="adminLogout()">Sign Out</button>
+</div>
+<div class="admin-stats">
+<div class="stat-card"><div class="stat-val" id="statTotal">0</div><div class="stat-label">Total Bookings</div></div>
+<div class="stat-card"><div class="stat-val" id="statRevenue">$0</div><div class="stat-label">Total Revenue</div></div>
+<div class="stat-card"><div class="stat-val" id="statCrypto">—</div><div class="stat-label">Top Crypto</div></div>
+</div>
+<div class="admin-table-wrap">
+<table class="admin-table">
+<thead>
+<tr>
+<th>Booking ID</th>
+<th>Guest</th>
+<th>Hotel</th>
+<th>City</th>
+<th>Dates</th>
+<th>Amount</th>
+<th>Crypto</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="bookingsTable">
+<tr><td colspan="8" class="empty-state">No bookings yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── HOTEL DATA ──────────────────────────────────────────────────────────────
+const HOTELS = [
+{ id:1, city:'Atlanta', name:'Four Seasons Hotel Atlanta', address:'75 14th St NE, Atlanta, GA', rating:4.7, reviews:2117, price:299, badge:'Top Rated', img:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80' },
+{ id:2, city:'Atlanta', name:'The Ritz-Carlton, Atlanta', address:'181 Peachtree St NW, Atlanta, GA', rating:4.4, reviews:3434, price:249, badge:'Classic Luxury', img:'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80' },
+{ id:3, city:'Boston', name:'Mandarin Oriental, Boston', address:'776 Boylston St, Boston, MA', rating:4.7, reviews:964, price:320, badge:'Award Winning', img:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80' },
+{ id:4, city:'Boston', name:'Four Seasons Hotel Boston', address:'200 Boylston St, Boston, MA', rating:4.7, reviews:1732, price:355, badge:'5 Star', img:'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&q=80' },
+{ id:5, city:'Dallas', name:'Omni Dallas Hotel', address:'555 S Lamar St, Dallas, TX', rating:4.5, reviews:9918, price:189, badge:'Most Booked', img:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600&q=80' },
+{ id:6, city:'Dallas', name:'The Ritz-Carlton, Dallas', address:'2121 McKinney Ave, Dallas, TX', rating:4.7, reviews:2032, price:269, badge:'Premier', img:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80' },
+{ id:7, city:'Houston', name:'The Post Oak Hotel', address:'1600 W Loop S, Houston, TX', rating:4.6, reviews:2444, price:235, badge:'Luxury', img:'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&q=80' },
+{ id:8, city:'Houston', name:'Four Seasons Hotel Houston', address:'1300 Lamar St, Houston, TX', rating:4.6, reviews:2465, price:279, badge:'Top Rated', img:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&q=80' },
+{ id:9, city:'Miami', name:'Four Seasons Hotel Miami', address:'1435 Brickell Ave, Miami, FL', rating:4.7, reviews:2828, price:345, badge:'Oceanfront', img:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80' },
+{ id:10, city:'Miami', name:'The Setai, Miami Beach', address:'2001 Collins Ave, Miami Beach, FL', rating:4.5, reviews:1867, price:360, badge:'Iconic', img:'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&q=80' },
+{ id:11, city:'New York', name:'Aman New York', address:'730 5th Ave, New York, NY', rating:4.4, reviews:346, price:350, badge:'Ultra Luxury', img:'https://images.unsplash.com/photo-1559508551-44bff1de756b?w=600&q=80' },
+{ id:12, city:'New York', name:'The Ritz-Carlton, Central Park', address:'50 Central Park S, New York, NY', rating:4.6, reviews:634, price:340, badge:'Park Views', img:'https://images.unsplash.com/photo-1606046604972-77cc76aee944?w=600&q=80' },
+{ id:13, city:'New Jersey', name:'Asbury Ocean Club Hotel', address:'1101 Ocean Ave N, Asbury Park, NJ', rating:4.6, reviews:398, price:185, badge:'Beachfront', img:'https://images.unsplash.com/photo-1455587734955-081b22074882?w=600&q=80' },
+{ id:14, city:'New Jersey', name:'Grand Cascades Lodge', address:'3 Wild Turkey Way, Hamburg, NJ', rating:4.3, reviews:1943, price:165, badge:'Resort', img:'https://images.unsplash.com/photo-1517840901100-8179e982acb7?w=600&q=80' },
+{ id:15, city:'Philadelphia', name:'Four Seasons Hotel Philadelphia', address:'One N 19th St, Philadelphia, PA', rating:4.7, reviews:1119, price:290, badge:'City Views', img:'https://images.unsplash.com/photo-1622396481328-9b1b78cdd9fd?w=600&q=80' },
+{ id:16, city:'Philadelphia', name:'The Ritz-Carlton, Philadelphia', address:'10 Ave Of The Arts, Philadelphia, PA', rating:4.3, reviews:2424, price:229, badge:'Historic', img:'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=600&q=80' },
+{ id:17, city:'San Francisco', name:'The Inn Above Tide', address:'30 El Portal, Sausalito, CA', rating:4.8, reviews:366, price:259, badge:'Bay Views', img:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80' },
+{ id:18, city:'San Francisco', name:'Fairmont San Francisco', address:'950 Mason St, San Francisco, CA', rating:4.5, reviews:7475, price:299, badge:'Landmark', img:'https://images.unsplash.com/photo-1549294413-26f195200c16?w=600&q=80' },
+{ id:19, city:'Seattle', name:'Four Seasons Hotel Seattle', address:'99 Union St, Seattle, WA', rating:4.6, reviews:1978, price:289, badge:'Pike Place', img:'https://images.unsplash.com/photo-1563911302283-d2bc129e7570?w=600&q=80' },
+{ id:20, city:'Seattle', name:'Fairmont Olympic Hotel', address:'411 University St, Seattle, WA', rating:4.5, reviews:4637, price:245, badge:'Historic', img:'https://images.unsplash.com/photo-1551776235-dde6d482980b?w=600&q=80' },
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let activeCity = 'all';
+let bookings = JSON.parse(localStorage.getItem('luxestay_bookings') || '[]');
+let currentHotel = null;
+let selectedCrypto = 'BTC';
+let adminAuthenticated = false;
+
+// Admin credentials (in a real app, this would be server-side)
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'luxestay2025';
+
+// ── RENDER HOTELS ────────────────────────────────────────────────────────────
+function renderStars(rating) {
+const full = Math.floor(rating);
+const half = rating % 1 >= 0.5 ? '½' : '';
+return '★'.repeat(full) + half;
+}
+
+function renderHotels() {
+const grid = document.getElementById('hotelsGrid');
+const filtered = activeCity === 'all' ? HOTELS : HOTELS.filter(h => h.city === activeCity);
+grid.innerHTML = filtered.map(h => `
+<div class="hotel-card" data-city="${h.city}">
+<img class="hotel-card-img" src="${h.img}" alt="${h.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" loading="lazy">
+<div class="hotel-img-placeholder" style="display:none;">${h.city}</div>
+<div class="hotel-badge">${h.badge}</div>
+<div class="hotel-card-body">
+<p class="hotel-city">${h.city}</p>
+<h3 class="hotel-name">${h.name}</h3>
+<p class="hotel-address">${h.address}</p>
+<div class="hotel-rating">
+<span class="stars">${renderStars(h.rating)}</span>
+<span class="rating-num">${h.rating} · ${h.reviews.toLocaleString()} reviews</span>
+</div>
+<div class="hotel-footer">
+<div class="hotel-price">
+<span class="from">From</span>
+<span class="amount">$${h.price}</span>
+<span class="night">/night</span>
+</div>
+<button class="book-btn" onclick="openBooking(${h.id})">Book Now</button>
+</div>
+</div>
+</div>
+`).join('');
+}
+
+function filterCity(city, btn) {
+activeCity = city;
+document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+renderHotels();
+}
+
+// ── BOOKING MODAL ────────────────────────────────────────────────────────────
+function openBooking(id) {
+currentHotel = HOTELS.find(h => h.id === id);
+document.getElementById('modalCity').textContent = currentHotel.city;
+document.getElementById('modalName').textContent = currentHotel.name;
+document.getElementById('modalPriceLine').textContent = `From $${currentHotel.price} per night`;
+document.getElementById('priceSummary').style.display = 'none';
+document.getElementById('checkIn').value = '';
+document.getElementById('checkOut').value = '';
+document.getElementById('guestFirst').value = '';
+document.getElementById('guestLast').value = '';
+document.getElementById('guestEmail').value = '';
+document.getElementById('roomType').value = '0';
+document.querySelectorAll('.crypto-option').forEach(o => o.classList.remove('selected'));
+document.querySelector('.crypto-option').classList.add('selected');
+selectedCrypto = 'BTC';
+document.getElementById('bookingModal').classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+document.getElementById('bookingModal').classList.remove('open');
+document.body.style.overflow = '';
+}
+
+function selectTab(tab) {
+if (tab === 'card') return;
+}
+
+function selectCrypto(el, coin) {
+document.querySelectorAll('.crypto-option').forEach(o => o.classList.remove('selected'));
+el.classList.add('selected');
+selectedCrypto = coin;
+}
+
+function calcTotal() {
+const ci = document.getElementById('checkIn').value;
+const co = document.getElementById('checkOut').value;
+if (!ci || !co || !currentHotel) return;
+const nights = Math.round((new Date(co) - new Date(ci)) / 86400000);
+if (nights <= 0) return;
+const roomExtra = parseInt(document.getElementById('roomType').value) || 0;
+const nightly = currentHotel.price + roomExtra;
+const subtotal = nightly * nights;
+const tax = subtotal * 0.15;
+const total = subtotal + tax;
+document.getElementById('sumNight').textContent = `$${nightly}`;
+document.getElementById('sumNights').textContent = nights;
+document.getElementById('sumTax').textContent = `$${tax.toFixed(2)}`;
+document.getElementById('sumTotal').textContent = `$${total.toFixed(2)}`;
+document.getElementById('priceSummary').style.display = 'block';
+}
+
+function submitBooking() {
+const first = document.getElementById('guestFirst').value.trim();
+const last = document.getElementById('guestLast').value.trim();
+const email = document.getElementById('guestEmail').value.trim();
+const ci = document.getElementById('checkIn').value;
+const co = document.getElementById('checkOut').value;
+if (!first || !last || !email || !ci || !co) {
+showToast('Please fill in all required fields.');
+return;
+}
+const nights = Math.round((new Date(co) - new Date(ci)) / 86400000);
+if (nights <= 0) { showToast('Check-out must be after check-in.'); return; }
+const roomExtra = parseInt(document.getElementById('roomType').value) || 0;
+const nightly = currentHotel.price + roomExtra;
+const total = (nightly * nights * 1.15).toFixed(2);
+const bookingId = 'LX-' + Date.now().toString(36).toUpperCase();
+const booking = {
+id: bookingId,
+guest: `${first} ${last}`,
+email,
+hotel: currentHotel.name,
+city: currentHotel.city,
+checkIn: ci, checkOut: co, nights,
+nightly,
+total: parseFloat(total),
+crypto: selectedCrypto,
+status: 'pending',
+timestamp: new Date().toISOString()
+};
+bookings.push(booking);
+localStorage.setItem('luxestay_bookings', JSON.stringify(bookings));
+
+// Show success
+document.getElementById('modalBody').innerHTML = `
+<div class="booking-success">
+<div class="success-icon">✅</div>
+<h2>Booking Confirmed!</h2>
+<p>Thank you, <strong>${first}</strong>. Your reservation at <strong>${currentHotel.name}</strong> is confirmed.</p>
+<div class="booking-id">${bookingId}</div>
+<p style="margin-top:1.5rem;font-size:0.82rem;color:var(--muted);">A confirmation will be sent to <strong>${email}</strong>.<br><br>
+Please send <strong>$${total} USD</strong> equivalent in <strong>${selectedCrypto}</strong> to complete your payment.<br>Your wallet address will be emailed to you within 5 minutes.</p>
+<button class="modal-submit" style="margin-top:1.5rem;" onclick="closeModal()">Close</button>
+</div>`;
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+function openAdmin() {
+document.getElementById('adminOverlay').classList.add('open');
+document.body.style.overflow = 'hidden';
+if (adminAuthenticated) showDashboard();
+else { document.getElementById('adminLogin').style.display = 'block'; document.getElementById('adminDashboard').style.display = 'none'; }
+}
+function closeAdmin() {
+document.getElementById('adminOverlay').classList.remove('open');
+document.body.style.overflow = '';
+}
+function adminLogin() {
+const u = document.getElementById('adminUser').value.trim();
+const p = document.getElementById('adminPass').value.trim();
+if (u === ADMIN_USER && p === ADMIN_PASS) {
+adminAuthenticated = true;
+showDashboard();
+} else {
+document.getElementById('adminErr').style.display = 'block';
+}
+}
+function adminLogout() {
+adminAuthenticated = false;
+document.getElementById('adminLogin').style.display = 'block';
+document.getElementById('adminDashboard').style.display = 'none';
+document.getElementById('adminUser').value = '';
+document.getElementById('adminPass').value = '';
+}
+function showDashboard() {
+document.getElementById('adminLogin').style.display = 'none';
+document.getElementById('adminDashboard').style.display = 'block';
+renderAdminData();
+}
+function renderAdminData() {
+const b = JSON.parse(localStorage.getItem('luxestay_bookings') || '[]');
+const revenue = b.reduce((sum, x) => sum + x.total, 0);
+const cryptoCounts = {};
+b.forEach(x => { cryptoCounts[x.crypto] = (cryptoCounts[x.crypto]||0)+1; });
+const topCrypto = Object.entries(cryptoCounts).sort((a,b)=>b[1]-a[1])[0];
+document.getElementById('statTotal').textContent = b.length;
+document.getElementById('statRevenue').textContent = '$' + revenue.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+document.getElementById('statCrypto').textContent = topCrypto ? topCrypto[0] : '—';
+const tbody = document.getElementById('bookingsTable');
+if (!b.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No bookings yet.</td></tr>'; return; }
+tbody.innerHTML = b.map(bk => `
+<tr>
+<td style="font-family:monospace;color:#f59e0b;">${bk.id}</td>
+<td>${bk.guest}</td>
+<td>${bk.hotel}</td>
+<td>${bk.city}</td>
+<td>${bk.checkIn} → ${bk.checkOut} <span style="color:#475569;font-size:0.68rem;">(${bk.nights}nt)</span></td>
+<td style="color:#22c55e;font-weight:600;">$${bk.total.toFixed(2)}</td>
+<td>${bk.crypto}</td>
+<td><span class="status-badge ${bk.status}">${bk.status}</span></td>
+</tr>`).join('');
+}
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.classList.add('show');
+setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── CLOSE ON OVERLAY CLICK ────────────────────────────────────────────────────
+document.getElementById('bookingModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeModal(); });
+document.getElementById('adminOverlay').addEventListener('click', e => { if(e.target === e.currentTarget) closeAdmin(); });
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+renderHotels();
+</script>
+</body>
+</html>
