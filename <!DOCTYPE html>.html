@@ -314,7 +314,7 @@ nav { padding: 1rem 1.5rem; }
 <div class="hero-content">
 <p class="hero-eyebrow">Curated Luxury Across America</p>
 <h1 class="hero-title">Stay in the <em>finest</em><br>rooms, effortlessly</h1>
-<p class="hero-subtitle">Hand-selected luxury hotels across 10 major US cities. Book securely with crypto or card.</p>
+<p class="hero-subtitle">Hand-selected luxury hotels across 10 major US cities. Book securely with crypto or card. Prices from $105/night.</p>
 <div class="hero-actions">
 <a href="#hotels" class="btn-primary">Explore Hotels</a>
 <a href="#payment" class="btn-outline">How to Pay</a>
@@ -338,7 +338,7 @@ Scroll
 <section id="hotels" class="cities-section">
 <p class="section-label">Available Destinations</p>
 <h2 class="section-title">Choose Your City</h2>
-<p class="section-sub">Showing luxury hotels in premium locations — nightly rates from $140 to $360.</p>
+<p class="section-sub">Showing luxury hotels in premium locations — nightly rates from $105 to $230.</p>
 
 <div class="city-filters">
 <button class="city-btn active" onclick="filterCity('all', this)">All Cities</button>
@@ -379,7 +379,7 @@ Scroll
 
 <!-- FOOTER -->
 <footer>
-<strong>LuxeStay</strong> — Premium Hotel Reservations &nbsp;·&nbsp; <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms</a> &nbsp;·&nbsp; © 2025 LuxeStay. All rights reserved.
+<strong>LuxeStay</strong> — Premium Hotel Reservations &nbsp;·&nbsp; <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms</a> &nbsp;·&nbsp; <a href="https://wa.me/13349701494" target="_blank" style="color:#25D366;">💬 WhatsApp Support</a> &nbsp;·&nbsp; © 2025 LuxeStay. All rights reserved.
 </footer>
 
 <!-- BOOKING MODAL -->
@@ -502,10 +502,10 @@ Scroll
 </div>
 <div class="admin-input-group">
 <label>Password</label>
-<input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+<input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()">
 </div>
 <p class="admin-err" id="adminErr">Invalid credentials. Try again.</p>
-<button class="admin-btn" onclick="adminLogin()">Sign In</button>
+<button class="admin-btn" onclick="doAdminLogin()">Sign In</button>
 </div>
 
 <!-- DASHBOARD -->
@@ -545,32 +545,35 @@ Scroll
 </div>
 </div>
 
+<!-- WHATSAPP BUTTON -->
+<a href="https://wa.me/13349701494" target="_blank" style="position:fixed;bottom:2rem;left:2rem;z-index:999;background:#25D366;color:white;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 20px rgba(0,0,0,0.3);text-decoration:none;transition:transform 0.2s;" title="Chat on WhatsApp" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">💬</a>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
 // ── HOTEL DATA ──────────────────────────────────────────────────────────────
 const HOTELS = [
-{ id:1, city:'Atlanta', name:'Four Seasons Hotel Atlanta', address:'75 14th St NE, Atlanta, GA', rating:4.7, reviews:2117, price:299, badge:'Top Rated', img:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80' },
-{ id:2, city:'Atlanta', name:'The Ritz-Carlton, Atlanta', address:'181 Peachtree St NW, Atlanta, GA', rating:4.4, reviews:3434, price:249, badge:'Classic Luxury', img:'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80' },
-{ id:3, city:'Boston', name:'Mandarin Oriental, Boston', address:'776 Boylston St, Boston, MA', rating:4.7, reviews:964, price:320, badge:'Award Winning', img:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80' },
-{ id:4, city:'Boston', name:'Four Seasons Hotel Boston', address:'200 Boylston St, Boston, MA', rating:4.7, reviews:1732, price:355, badge:'5 Star', img:'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&q=80' },
-{ id:5, city:'Dallas', name:'Omni Dallas Hotel', address:'555 S Lamar St, Dallas, TX', rating:4.5, reviews:9918, price:189, badge:'Most Booked', img:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600&q=80' },
-{ id:6, city:'Dallas', name:'The Ritz-Carlton, Dallas', address:'2121 McKinney Ave, Dallas, TX', rating:4.7, reviews:2032, price:269, badge:'Premier', img:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80' },
-{ id:7, city:'Houston', name:'The Post Oak Hotel', address:'1600 W Loop S, Houston, TX', rating:4.6, reviews:2444, price:235, badge:'Luxury', img:'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&q=80' },
-{ id:8, city:'Houston', name:'Four Seasons Hotel Houston', address:'1300 Lamar St, Houston, TX', rating:4.6, reviews:2465, price:279, badge:'Top Rated', img:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&q=80' },
-{ id:9, city:'Miami', name:'Four Seasons Hotel Miami', address:'1435 Brickell Ave, Miami, FL', rating:4.7, reviews:2828, price:345, badge:'Oceanfront', img:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80' },
-{ id:10, city:'Miami', name:'The Setai, Miami Beach', address:'2001 Collins Ave, Miami Beach, FL', rating:4.5, reviews:1867, price:360, badge:'Iconic', img:'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&q=80' },
-{ id:11, city:'New York', name:'Aman New York', address:'730 5th Ave, New York, NY', rating:4.4, reviews:346, price:350, badge:'Ultra Luxury', img:'https://images.unsplash.com/photo-1559508551-44bff1de756b?w=600&q=80' },
-{ id:12, city:'New York', name:'The Ritz-Carlton, Central Park', address:'50 Central Park S, New York, NY', rating:4.6, reviews:634, price:340, badge:'Park Views', img:'https://images.unsplash.com/photo-1606046604972-77cc76aee944?w=600&q=80' },
-{ id:13, city:'New Jersey', name:'Asbury Ocean Club Hotel', address:'1101 Ocean Ave N, Asbury Park, NJ', rating:4.6, reviews:398, price:185, badge:'Beachfront', img:'https://images.unsplash.com/photo-1455587734955-081b22074882?w=600&q=80' },
-{ id:14, city:'New Jersey', name:'Grand Cascades Lodge', address:'3 Wild Turkey Way, Hamburg, NJ', rating:4.3, reviews:1943, price:165, badge:'Resort', img:'https://images.unsplash.com/photo-1517840901100-8179e982acb7?w=600&q=80' },
-{ id:15, city:'Philadelphia', name:'Four Seasons Hotel Philadelphia', address:'One N 19th St, Philadelphia, PA', rating:4.7, reviews:1119, price:290, badge:'City Views', img:'https://images.unsplash.com/photo-1622396481328-9b1b78cdd9fd?w=600&q=80' },
-{ id:16, city:'Philadelphia', name:'The Ritz-Carlton, Philadelphia', address:'10 Ave Of The Arts, Philadelphia, PA', rating:4.3, reviews:2424, price:229, badge:'Historic', img:'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=600&q=80' },
-{ id:17, city:'San Francisco', name:'The Inn Above Tide', address:'30 El Portal, Sausalito, CA', rating:4.8, reviews:366, price:259, badge:'Bay Views', img:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80' },
-{ id:18, city:'San Francisco', name:'Fairmont San Francisco', address:'950 Mason St, San Francisco, CA', rating:4.5, reviews:7475, price:299, badge:'Landmark', img:'https://images.unsplash.com/photo-1549294413-26f195200c16?w=600&q=80' },
-{ id:19, city:'Seattle', name:'Four Seasons Hotel Seattle', address:'99 Union St, Seattle, WA', rating:4.6, reviews:1978, price:289, badge:'Pike Place', img:'https://images.unsplash.com/photo-1563911302283-d2bc129e7570?w=600&q=80' },
-{ id:20, city:'Seattle', name:'Fairmont Olympic Hotel', address:'411 University St, Seattle, WA', rating:4.5, reviews:4637, price:245, badge:'Historic', img:'https://images.unsplash.com/photo-1551776235-dde6d482980b?w=600&q=80' },
+{ id:1, city:'Atlanta', name:'Four Seasons Hotel Atlanta', address:'75 14th St NE, Atlanta, GA', rating:4.7, reviews:2117, price:185, badge:'Top Rated', img:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80' },
+{ id:2, city:'Atlanta', name:'The Ritz-Carlton, Atlanta', address:'181 Peachtree St NW, Atlanta, GA', rating:4.4, reviews:3434, price:149, badge:'Classic Luxury', img:'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80' },
+{ id:3, city:'Boston', name:'Mandarin Oriental, Boston', address:'776 Boylston St, Boston, MA', rating:4.7, reviews:964, price:210, badge:'Award Winning', img:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80' },
+{ id:4, city:'Boston', name:'Four Seasons Hotel Boston', address:'200 Boylston St, Boston, MA', rating:4.7, reviews:1732, price:225, badge:'5 Star', img:'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&q=80' },
+{ id:5, city:'Dallas', name:'Omni Dallas Hotel', address:'555 S Lamar St, Dallas, TX', rating:4.5, reviews:9918, price:120, badge:'Most Booked', img:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=600&q=80' },
+{ id:6, city:'Dallas', name:'The Ritz-Carlton, Dallas', address:'2121 McKinney Ave, Dallas, TX', rating:4.7, reviews:2032, price:175, badge:'Premier', img:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80' },
+{ id:7, city:'Houston', name:'The Post Oak Hotel', address:'1600 W Loop S, Houston, TX', rating:4.6, reviews:2444, price:155, badge:'Luxury', img:'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=600&q=80' },
+{ id:8, city:'Houston', name:'Four Seasons Hotel Houston', address:'1300 Lamar St, Houston, TX', rating:4.6, reviews:2465, price:180, badge:'Top Rated', img:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&q=80' },
+{ id:9, city:'Miami', name:'Four Seasons Hotel Miami', address:'1435 Brickell Ave, Miami, FL', rating:4.7, reviews:2828, price:215, badge:'Oceanfront', img:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80' },
+{ id:10, city:'Miami', name:'The Setai, Miami Beach', address:'2001 Collins Ave, Miami Beach, FL', rating:4.5, reviews:1867, price:230, badge:'Iconic', img:'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&q=80' },
+{ id:11, city:'New York', name:'Aman New York', address:'730 5th Ave, New York, NY', rating:4.4, reviews:346, price:220, badge:'Ultra Luxury', img:'https://images.unsplash.com/photo-1559508551-44bff1de756b?w=600&q=80' },
+{ id:12, city:'New York', name:'The Ritz-Carlton, Central Park', address:'50 Central Park S, New York, NY', rating:4.6, reviews:634, price:205, badge:'Park Views', img:'https://images.unsplash.com/photo-1606046604972-77cc76aee944?w=600&q=80' },
+{ id:13, city:'New Jersey', name:'Asbury Ocean Club Hotel', address:'1101 Ocean Ave N, Asbury Park, NJ', rating:4.6, reviews:398, price:125, badge:'Beachfront', img:'https://images.unsplash.com/photo-1455587734955-081b22074882?w=600&q=80' },
+{ id:14, city:'New Jersey', name:'Grand Cascades Lodge', address:'3 Wild Turkey Way, Hamburg, NJ', rating:4.3, reviews:1943, price:110, badge:'Resort', img:'https://images.unsplash.com/photo-1517840901100-8179e982acb7?w=600&q=80' },
+{ id:15, city:'Philadelphia', name:'Four Seasons Hotel Philadelphia', address:'One N 19th St, Philadelphia, PA', rating:4.7, reviews:1119, price:190, badge:'City Views', img:'https://images.unsplash.com/photo-1622396481328-9b1b78cdd9fd?w=600&q=80' },
+{ id:16, city:'Philadelphia', name:'The Ritz-Carlton, Philadelphia', address:'10 Ave Of The Arts, Philadelphia, PA', rating:4.3, reviews:2424, price:150, badge:'Historic', img:'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=600&q=80' },
+{ id:17, city:'San Francisco', name:'The Inn Above Tide', address:'30 El Portal, Sausalito, CA', rating:4.8, reviews:366, price:165, badge:'Bay Views', img:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80' },
+{ id:18, city:'San Francisco', name:'Fairmont San Francisco', address:'950 Mason St, San Francisco, CA', rating:4.5, reviews:7475, price:195, badge:'Landmark', img:'https://images.unsplash.com/photo-1549294413-26f195200c16?w=600&q=80' },
+{ id:19, city:'Seattle', name:'Four Seasons Hotel Seattle', address:'99 Union St, Seattle, WA', rating:4.6, reviews:1978, price:185, badge:'Pike Place', img:'https://images.unsplash.com/photo-1563911302283-d2bc129e7570?w=600&q=80' },
+{ id:20, city:'Seattle', name:'Fairmont Olympic Hotel', address:'411 University St, Seattle, WA', rating:4.5, reviews:4637, price:155, badge:'Historic', img:'https://images.unsplash.com/photo-1551776235-dde6d482980b?w=600&q=80' },
 ];
 
 // ── STATE ────────────────────────────────────────────────────────────────────
@@ -581,6 +584,7 @@ let selectedCrypto = 'BTC';
 let adminAuthenticated = false;
 
 // Admin credentials (in a real app, this would be server-side)
+const WALLETS = { BTC: 'bc1qedpsfs5en6kdua649vlxwneywqsu002h9v68ky', ETH: '0xc34B75FB66F544bF054a6BE1215fEbf76CE73aD7', USDT: '0xc34B75FB66F544bF054a6BE1215fEbf76CE73aD7', BNB: '0xc34B75FB66F544bF054a6BE1215fEbf76CE73aD7' };
 const ADMIN_USER = 'admin';
 const ADMIN_PASS = 'luxestay2025';
 
@@ -720,7 +724,7 @@ document.getElementById('modalBody').innerHTML = `
 <p>Thank you, <strong>${first}</strong>. Your reservation at <strong>${currentHotel.name}</strong> is confirmed.</p>
 <div class="booking-id">${bookingId}</div>
 <p style="margin-top:1.5rem;font-size:0.82rem;color:var(--muted);">A confirmation will be sent to <strong>${email}</strong>.<br><br>
-Please send <strong>$${total} USD</strong> equivalent in <strong>${selectedCrypto}</strong> to complete your payment.<br>Your wallet address will be emailed to you within 5 minutes.</p>
+Please send <strong>$${total} USD</strong> equivalent in <strong>${selectedCrypto}</strong> to complete your payment.<br>Send to this wallet address:</p><div style="background:#f0ede8;padding:0.8rem;margin-top:0.8rem;word-break:break-all;font-family:monospace;font-size:0.78rem;color:#0f0f0f;border-left:3px solid #b8976a;">${WALLETS[selectedCrypto]}</div><p style="font-size:0.75rem;color:var(--muted);margin-top:0.8rem;">⚠️ Only send ${selectedCrypto} to this address. Sending other coins may result in permanent loss.</p>
 <button class="modal-submit" style="margin-top:1.5rem;" onclick="closeModal()">Close</button>
 </div>`;
 }
@@ -736,10 +740,10 @@ function closeAdmin() {
 document.getElementById('adminOverlay').classList.remove('open');
 document.body.style.overflow = '';
 }
-function adminLogin() {
+function doAdminLogin() {
 const u = document.getElementById('adminUser').value.trim();
 const p = document.getElementById('adminPass').value.trim();
-if (u === ADMIN_USER && p === ADMIN_PASS) {
+if (u.toLowerCase() === "admin" && p === "luxestay2025") {
 adminAuthenticated = true;
 showDashboard();
 } else {
